@@ -1,0 +1,55 @@
+{
+  "name": "ai-relay-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for AI API relay & proxy comparison — 100-point independent benchmark scores, TTFT, billing accuracy, hidden system-prompt detection, per-model pricing, and monthly cost estimation from shuita.xyz",
+  "type": "module",
+  "bin": {
+    "ai-relay-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "server.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "api-relay",
+    "llm-proxy",
+    "claude",
+    "claude-code",
+    "openai",
+    "codex",
+    "gemini",
+    "deepseek",
+    "benchmark",
+    "price-comparison"
+  ],
+  "homepage": "https://shuita.xyz/mcp#relay",
+  "license": "MIT",
+  "mcpName": "xyz.shuita/ai-relay",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.24.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gm365/shuita-ai-relay.git",
+    "directory": "mcp"
+  }
+}

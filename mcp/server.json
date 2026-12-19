@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "xyz.shuita/ai-relay",
+  "title": "水獭 AI 中转站实测比价",
+  "description": "Compare AI API relays (Claude, OpenAI, Gemini, DeepSeek) with 100-point independent probes, TTFT, billing accuracy, hidden prompt checks, and monthly cost calculation.",
+  "websiteUrl": "https://shuita.xyz/relay",
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "ai-relay-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/gm365/shuita-ai-relay",
+    "source": "github",
+    "subfolder": "mcp"
+  }
+}
