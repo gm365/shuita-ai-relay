@@ -132,10 +132,13 @@ interface RelaySiteSummary {
 interface RateChange {
   slug?: string;
   site_name?: string;
-  grp: string;
+  grp?: string;
+  group?: string;
   at: string;
-  old_rate: number | null;
-  new_rate: number | null;
+  old_rate?: number | null;
+  old?: number | null;
+  new_rate?: number | null;
+  new?: number | null;
 }
 
 interface RelayIndexData {
@@ -748,10 +751,10 @@ server.registerTool(
       }));
 
       const changesOut = detail.changes.slice(0, 10).map((c) => ({
-        grp: c.grp,
-        at: c.at,
-        old_rate: c.old_rate,
-        new_rate: c.new_rate,
+        grp: c.grp || c.group || "",
+        at: c.at || "",
+        old_rate: c.old_rate ?? c.old ?? null,
+        new_rate: c.new_rate ?? c.new ?? null,
       }));
 
       const detailUrl = `${SITE}/relay/${s.slug}`;
@@ -1158,21 +1161,23 @@ server.registerTool(
     try {
       const idx = await fetchIndex();
       const annotated = idx.recent_changes.map((c) => {
+        const oldRate = c.old_rate ?? c.old ?? null;
+        const newRate = c.new_rate ?? c.new ?? null;
         const dir: "up" | "down" | "unknown" =
-          c.old_rate != null && c.new_rate != null
-            ? c.new_rate > c.old_rate
+          oldRate != null && newRate != null
+            ? newRate > oldRate
               ? "up"
-              : c.new_rate < c.old_rate
+              : newRate < oldRate
                 ? "down"
                 : "unknown"
             : "unknown";
         return {
           slug: c.slug || "",
           site_name: c.site_name || c.slug || "",
-          grp: c.grp,
-          at: c.at,
-          old_rate: c.old_rate,
-          new_rate: c.new_rate,
+          grp: c.grp || c.group || "",
+          at: c.at || "",
+          old_rate: oldRate,
+          new_rate: newRate,
           direction: dir,
           detail_url: c.slug ? `${SITE}/relay/${c.slug}` : `${SITE}/relay`,
         };
