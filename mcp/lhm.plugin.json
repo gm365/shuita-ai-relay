@@ -1,0 +1,1106 @@
+{
+  "author": "gm365",
+  "authorUrl": "https://github.com/gm365",
+  "category": "developer",
+  "description": "Independent AI API relay comparison MCP from shuita.xyz/relay: 100-point benchmark scores, 7-day availability & TTFT, real billing accuracy, hidden prompt detection, per-model pricing across 29 LLMs, and monthly cost estimation. No API key required.",
+  "homepage": "https://shuita.xyz/relay",
+  "icon": "https://raw.githubusercontent.com/gm365/shuita-ai-relay/main/assets/logo-400.png",
+  "identifier": "gm365-shuita-ai-relay",
+  "name": "shuita-ai-relay",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "mcp",
+    "api-relay",
+    "llm-proxy",
+    "claude-code",
+    "openai",
+    "gemini",
+    "deepseek",
+    "benchmark",
+    "price-comparison"
+  ],
+  "tools": [
+    {
+      "name": "list_relays",
+      "title": "筛选与排序 AI 中转站排行榜",
+      "description": "查询水獭（shuita.xyz/relay）收录的 AI API 中转站排行榜，支持按 100 分实测综合评分、到手价、7 日成功率、首字延迟或起充门槛排序，并可按厂商、档位、国内直连、支付宝/微信、开票、退款、无隐藏提示词等条件筛选。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sort": {
+            "description": "排序方式：recommend（100 分综合推荐，默认）、price（最低到手价）、ok（7 日成功率）、ttft（首字延迟）、topup（起充最低）、listed（最新收录）",
+            "type": "string",
+            "enum": [
+              "recommend",
+              "price",
+              "ok",
+              "ttft",
+              "topup",
+              "listed"
+            ]
+          },
+          "vendor": {
+            "description": "按支持厂商筛选并对照该厂商价格：claude / gpt / gemini / grok / cn",
+            "type": "string",
+            "enum": [
+              "claude",
+              "gpt",
+              "gemini",
+              "grok",
+              "cn"
+            ]
+          },
+          "tier": {
+            "description": "按综合推荐档位筛选：top（优选 ≥76 分）、good（良好 60–75 分）、fair（一般 ≤59 分）、watch（观察中）、all（全部，默认）",
+            "type": "string",
+            "enum": [
+              "top",
+              "good",
+              "fair",
+              "watch",
+              "all"
+            ]
+          },
+          "cn_direct": {
+            "description": "仅看支持国内直连的站点",
+            "type": "boolean"
+          },
+          "cn_pay": {
+            "description": "仅看支持支付宝或微信支付的站点",
+            "type": "boolean"
+          },
+          "has_invoice": {
+            "description": "仅看支持开票的站点",
+            "type": "boolean"
+          },
+          "has_refund": {
+            "description": "仅看支持退款的站点",
+            "type": "boolean"
+          },
+          "no_hidden": {
+            "description": "仅看本站实测未见隐藏提示词的站点",
+            "type": "boolean"
+          },
+          "only_probed": {
+            "description": "仅看当前有本站每小时实测数据的站点",
+            "type": "boolean"
+          },
+          "max_topup_cny": {
+            "description": "最高起充金额上限（人民币），如 5 表示起充 ≤ ¥5",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "limit": {
+            "description": "返回数量上限（默认 10，最多 30）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total_matched": {
+            "type": "number"
+          },
+          "usd_cny": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "score_cap": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tested_cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vendor_price_cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ok7d": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ttft_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "hidden_prompt": {
+                  "type": "string"
+                },
+                "billing": {
+                  "type": "string"
+                },
+                "min_topup": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cn_direct": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "pay": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "detail_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rank",
+                "slug",
+                "name",
+                "tier",
+                "score",
+                "score_cap",
+                "tested_cny",
+                "vendor_price_cny",
+                "ok7d",
+                "ttft_ms",
+                "hidden_prompt",
+                "billing",
+                "min_topup",
+                "cn_direct",
+                "pay",
+                "detail_url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "updated",
+          "total_matched",
+          "usd_cny",
+          "sites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_relay_detail",
+      "title": "查询单家中转站详细实测档案",
+      "description": "查询某家 AI 中转站的完整实测档案：100 分五维得分拆解、实扣倍率偏差、隐藏提示词占比、水獭 tools 纯度测试、全部分组报价、在售模型最低价与近 14 天调价记录。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string",
+            "minLength": 1,
+            "description": "中转站 slug、站名或域名（支持模糊匹配，如 hejuapi、合聚、aihubmix）"
+          }
+        },
+        "required": [
+          "site"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "score_parts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score_cap": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recharge": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "min_topup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cn_direct": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pay": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invoice": {
+            "type": [
+              "boolean",
+              "string",
+              "null"
+            ]
+          },
+          "refund": {
+            "type": [
+              "boolean",
+              "string",
+              "null"
+            ]
+          },
+          "hidden_prompt": {
+            "type": "string"
+          },
+          "billing": {
+            "type": "string"
+          },
+          "otter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tools_ok": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "ttft_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "total_ms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "out_tokens": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "model",
+                  "tools_ok",
+                  "ttft_ms",
+                  "total_ms",
+                  "out_tokens"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "vendor": {
+                  "type": "string"
+                },
+                "cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "promo": {
+                  "type": "boolean"
+                },
+                "ok24": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ttft_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mult": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "vendor",
+                "cny",
+                "promo",
+                "ok24",
+                "ttft_ms",
+                "mult",
+                "rate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "grp": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "old_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "new_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "grp",
+                "at",
+                "old_rate",
+                "new_rate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "detail_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "updated",
+          "slug",
+          "name",
+          "tier",
+          "score",
+          "score_parts",
+          "score_cap",
+          "recharge",
+          "min_topup",
+          "cn_direct",
+          "pay",
+          "invoice",
+          "refund",
+          "hidden_prompt",
+          "billing",
+          "otter",
+          "groups",
+          "changes",
+          "detail_url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_model_prices",
+      "title": "按模型横向对比各中转站价格",
+      "description": "查询指定 AI 模型（如 Claude Opus/Sonnet、GPT-6、Gemini、DeepSeek、GLM、Kimi）在各中转站的每百万 Token 人民币到手价、相对官价折扣、站点实测评分与实测输入价。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "模型名或关键词（支持模糊匹配，如 claude-opus-5-5、sonnet、gpt-6-astra、gemini、deepseek）"
+          },
+          "sort": {
+            "description": "排序方式：recommend（综合实测评分优先，默认）、price（输入最低价优先）",
+            "type": "string",
+            "enum": [
+              "recommend",
+              "price"
+            ]
+          },
+          "only_probed": {
+            "description": "仅看有本站每小时实测的站点",
+            "type": "boolean"
+          },
+          "no_hidden": {
+            "description": "排除实测存在隐藏提示词的站点",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "返回站点数上限（默认 10，最多 30）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "model"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "model_name": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "official_in_cny": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "official_out_cny": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_sites": {
+            "type": "number"
+          },
+          "model_url": {
+            "type": "string"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "in_cny": {
+                  "type": "number"
+                },
+                "out_cny": {
+                  "type": "number"
+                },
+                "paid_in_cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "vs_official_pct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ok24": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ttft_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "detail_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "name",
+                "tier",
+                "score",
+                "group",
+                "in_cny",
+                "out_cny",
+                "paid_in_cny",
+                "vs_official_pct",
+                "ok24",
+                "ttft_ms",
+                "detail_url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "updated",
+          "model_id",
+          "model_name",
+          "vendor",
+          "official_in_cny",
+          "official_out_cny",
+          "total_sites",
+          "model_url",
+          "offers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_models",
+      "title": "列出全部可比价 AI 模型及官方基准价",
+      "description": "列出水獭中转站频道追踪的全部主流大模型（Claude、OpenAI、Gemini、Grok、国产模型），包含官方 API 基准价、当前全网最低中转输入价与在售站点数。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "description": "按厂商筛选",
+            "type": "string",
+            "enum": [
+              "claude",
+              "gpt",
+              "gemini",
+              "grok",
+              "cn"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "vendor": {
+                  "type": "string"
+                },
+                "sites_count": {
+                  "type": "number"
+                },
+                "official_in_cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "official_out_cny": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min_in_cny": {
+                  "type": "number"
+                },
+                "min_out_cny": {
+                  "type": "number"
+                },
+                "min_site_slug": {
+                  "type": "string"
+                },
+                "min_site_name": {
+                  "type": "string"
+                },
+                "model_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "vendor",
+                "sites_count",
+                "official_in_cny",
+                "official_out_cny",
+                "min_in_cny",
+                "min_out_cny",
+                "min_site_slug",
+                "min_site_name",
+                "model_url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "updated",
+          "total",
+          "models"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimate_monthly_cost",
+      "title": "估算月度 API 中转花费并与官方 API、订阅对比",
+      "description": "按每月输入 Token、缓存命中率与输出 Token 用量（支持轻度聊天 / 日常写代码 / 重度 Agent 三档预设），估算官方 API 月花费、各实测中转站月花费，并与水獭卡网官方订阅最低到手价横比。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "模型名（如 claude-opus-5-5、gpt-6-astra、gemini-4-neon）"
+          },
+          "preset": {
+            "description": "用量预设：light_chat（3M入/0%缓存/1M出）、daily_coding（600M入/97%缓存/2M出）、heavy_agent（4400M入/98.5%缓存/15M出）",
+            "type": "string",
+            "enum": [
+              "light_chat",
+              "daily_coding",
+              "heavy_agent"
+            ]
+          },
+          "input_mtok": {
+            "description": "每月输入百万 Token 数（填此项覆盖预设）",
+            "type": "number",
+            "minimum": 0
+          },
+          "cache_hit_rate": {
+            "description": "输入缓存命中百分比（0–100，如 97 表示 97%）",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "output_mtok": {
+            "description": "每月输出百万 Token 数",
+            "type": "number",
+            "minimum": 0
+          },
+          "limit": {
+            "description": "返回推荐中转站数量（默认 5）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15
+          }
+        },
+        "required": [
+          "model"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "model_name": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "input_mtok": {
+                "type": "number"
+              },
+              "cache_hit_rate": {
+                "type": "number"
+              },
+              "output_mtok": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "preset",
+              "input_mtok",
+              "cache_hit_rate",
+              "output_mtok"
+            ],
+            "additionalProperties": false
+          },
+          "official_monthly_cny": {
+            "type": "number"
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "price_cny": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "sku",
+                "label",
+                "price_cny"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "relay_estimates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "ratio_to_official": {
+                  "type": "number"
+                },
+                "monthly_cny": {
+                  "type": "number"
+                },
+                "detail_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "name",
+                "tier",
+                "score",
+                "group",
+                "ratio_to_official",
+                "monthly_cny",
+                "detail_url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "calc_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_name",
+          "usage",
+          "official_monthly_cny",
+          "subscriptions",
+          "relay_estimates",
+          "calc_url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_recent_rate_changes",
+      "title": "查询中转站概况与近 14 天调价异动",
+      "description": "获取水獭中转站频道概况（收录站点数、每小时实测站数、优选站数、收录模型数与更新时间），以及近 14 天各中转站分组倍率的涨跌调价记录。",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "direction": {
+            "description": "筛选调价方向：all（全部，默认）、up（涨价）、down（降价）",
+            "type": "string",
+            "enum": [
+              "all",
+              "up",
+              "down"
+            ]
+          },
+          "limit": {
+            "description": "返回调价条数上限（默认 15，最多 40）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "stats": {
+            "type": "object",
+            "properties": {
+              "sites": {
+                "type": "number"
+              },
+              "probed_sites": {
+                "type": "number"
+              },
+              "top_sites": {
+                "type": "number"
+              },
+              "models": {
+                "type": "number"
+              },
+              "changes_14d": {
+                "type": "number"
+              },
+              "updated": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "sites",
+              "probed_sites",
+              "top_sites",
+              "models",
+              "changes_14d",
+              "updated"
+            ],
+            "additionalProperties": false
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "site_name": {
+                  "type": "string"
+                },
+                "grp": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "old_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "new_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down",
+                    "unknown"
+                  ]
+                },
+                "detail_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "site_name",
+                "grp",
+                "at",
+                "old_rate",
+                "new_rate",
+                "direction",
+                "detail_url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stats",
+          "changes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "version": "1.0.0"
+}
