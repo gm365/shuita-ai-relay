@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/ai-relay-mcp"><img src="https://img.shields.io/npm/v/ai-relay-mcp?color=2e7d32" alt="npm version" /></a>
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=xyz.shuita/ai-relay"><img src="https://img.shields.io/badge/MCP_Registry-xyz.shuita%2Fai--relay-111827" alt="MCP Registry" /></a>
+  <a href="https://glama.ai/mcp/servers/gm365/shuita-ai-relay"><img src="https://glama.ai/mcp/servers/gm365/shuita-ai-relay/badges/score.svg" alt="Glama MCP Server" /></a>
   <a href="https://shuita.xyz/relay"><img src="https://img.shields.io/badge/Live_Benchmark-shuita.xyz%2Frelay-0f766e" alt="Live Benchmark" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b" alt="MIT License" /></a>
 </p>
