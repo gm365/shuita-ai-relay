@@ -1,6 +1,6 @@
 {
   "name": "ai-relay-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server for AI API relay & proxy comparison — 100-point independent benchmark scores, TTFT, billing accuracy, hidden system-prompt detection, per-model pricing, and monthly cost estimation from shuita.xyz",
   "type": "module",
   "bin": {

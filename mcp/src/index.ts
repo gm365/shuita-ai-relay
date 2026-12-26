@@ -3,14 +3,8 @@
 /**
  * ai-relay-mcp — 水獭 AI API 中转站实测比价 MCP Server
  *
- * 在本地运行，从 shuita.xyz 的查询式静态 JSON 切片读取数据：
- *   - /api/mcp/relay/index.json：中转站 100 分实测榜、站点统计与近 14 天调价异动
- *   - /api/mcp/relay/models.json：收录模型目录、官方 API 基准价与关联卡网订阅参考价
- *   - /api/mcp/relay/site/<slug>.json：单家中转站完整分组、实测明细、7 天竖条与调价记录
- *   - /api/mcp/relay/model/<model-slug>.json：单模型在各中转站的横向报价与实测输入价
- * 本地缓存 5 分钟，无需 API Key。
- *
- * User-Agent 固定为 `shuita-mcp/relay-<版本> (+https://shuita.xyz)`。
+ * 在本地运行，从 shuita.xyz 读取公开中转站行情摘要（前排站点榜、模型目录、单模型 Top 3 精选报价与月度费用估算），
+ * 本地缓存 5 分钟，无需 API Key。完整实时榜单与 7 天实测明细请访问 https://shuita.xyz/relay。
  *
  * 用法：
  *   npx -y ai-relay-mcp
@@ -21,7 +15,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 // 测试可用 AI_RELAY_SITE 指向本地 fixture；生产缺省始终为官方站点。
 const SITE = (process.env.AI_RELAY_SITE || "https://shuita.xyz").replace(/\/$/, "");
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 分钟本地缓存（站点每小时更新）
@@ -532,7 +526,7 @@ server.registerTool(
       no_hidden: z.boolean().optional().describe("仅看本站实测未见隐藏提示词的站点"),
       only_probed: z.boolean().optional().describe("仅看当前有本站每小时实测数据的站点"),
       max_topup_cny: z.number().positive().optional().describe("最高起充金额上限（人民币），如 5 表示起充 ≤ ¥5"),
-      limit: z.number().int().min(1).max(30).optional().describe("返回数量上限（默认 10，最多 30）"),
+      limit: z.number().int().min(1).max(10).optional().describe("返回数量上限（默认 10，最多 10，完整榜单请看 shuita.xyz/relay）"),
     },
     outputSchema: {
       updated: z.string().nullable(),
@@ -631,7 +625,7 @@ server.registerTool(
       }));
 
       const lines = [
-        `水獭 AI 中转站排行榜（共匹配 ${rows.length} 家，展示前 ${sliced.length} 家；更新时间：${idx.updated || "未知"}）`,
+        `水獭 AI 中转站排行榜（全站收录 ${idx.stats.sites} 家活跃站，当前精选前排匹配 ${rows.length} 家、展示前 ${sliced.length} 家；更新时间：${idx.updated || "未知"}）`,
         "",
         ...structuredSites.map((s, i) => {
           const scoreTxt = s.score != null ? `${s.score}分·${TIER_LABELS[s.tier] || s.tier}` : TIER_LABELS[s.tier] || s.tier;
@@ -641,7 +635,7 @@ server.registerTool(
           return `${i + 1}. **${s.name}**（\`${s.slug}\`）| ${scoreTxt}${capTxt} | 价格 ${priceTxt} | 7日成功率 ${fmtPct(s.ok7d)} | 首字 ${fmtTtft(s.ttft_ms)} | ${s.hidden_prompt} | 起充 ${s.min_topup || "—"} | 支付 ${payTxt} | ${s.detail_url}`;
         }),
         "",
-        "提示：中转站余额属预付款，建议先小额充值；如需用自己的 API Key 现测某站速度与降智情况，可使用 https://shuita.xyz/bench 。",
+        `完整 ${idx.stats.sites} 家实时榜单：${SITE}/relay ；中转站余额属预付款，建议先小额充值，现测速度与降智请用 ${SITE}/bench 。`,
       ];
 
       return {
@@ -663,9 +657,9 @@ server.registerTool(
 server.registerTool(
   "get_relay_detail",
   {
-    title: "查询单家中转站详细实测档案",
+    title: "查询前排中转站实测档案摘要",
     description:
-      "查询某家 AI 中转站的完整实测档案：100 分五维得分拆解、实扣倍率偏差、隐藏提示词占比、水獭 tools 纯度测试、全部分组报价、在售模型最低价与近 14 天调价记录。",
+      "查询榜单前 10 家中转站的实测档案摘要：100 分综合评分、实扣倍率偏差、隐藏提示词占比、水獭 tools 纯度测试、核心分组报价与近期调价记录；完整分组与 7 天实测明细请查看详情页。",
     inputSchema: {
       site: z.string().min(1).describe("中转站 slug、站名或域名（支持模糊匹配，如 hejuapi、合聚、aihubmix）"),
     },
@@ -722,7 +716,7 @@ server.registerTool(
       const idx = await fetchIndex();
       const matched = resolveSite(idx.sites, site);
       if (!matched) {
-        return errorResult(`未找到名为「${site}」的收录中转站。可先调用 list_relays 查看全部 ${idx.sites.length} 家收录站点。`);
+        return errorResult(`在榜单前 ${idx.sites.length} 家中未找到「${site}」。可先调用 list_relays 查看精选前排站点，或访问 ${SITE}/relay 查看全站 ${idx.stats.sites} 家中转站。`);
       }
       const detail = await fetchSiteDetail(matched.slug);
       const s = detail.site;
@@ -760,7 +754,7 @@ server.registerTool(
       const detailUrl = `${SITE}/relay/${s.slug}`;
       const scoreBreakdown = parts
         ? `稳定 ${parts.ok ?? "—"}/30 · 价格 ${parts.price ?? "—"}/25 · 速度 ${parts.ttft ?? "—"}/22 · 纯净 ${parts.clean ?? "—"}/18 · 履约 ${parts.exp ?? "—"}/5`
-        : "暂未满参与评分门槛";
+        : "详见核验详情页五维拆解";
 
       const lines = [
         `## ${s.name}（\`${s.slug}\`）`,
@@ -770,12 +764,12 @@ server.registerTool(
         `- **计费核验**：${billingSummary(s.paid)}；**隐藏提示词**：${hiddenSummary(s.probe)}`,
         `- **水獭纯度实测**：${otterObj ? `模型 ${otterObj.model || "—"}，tools 调用 ${otterObj.tools_ok === true ? "通过" : otterObj.tools_ok === false ? "失败" : "未测"}，首字 ${fmtTtft(otterObj.ttft_ms)}` : "暂无"}`,
         `- **交易门槛**：充值汇率 ${s.recharge != null ? `¥${s.recharge}/刀` : "—"}，起充 ${s.min_topup || "—"}，国内直连 ${s.cn_direct === true ? "是" : s.cn_direct === false ? "需海外网络" : "未核实"}，支付 ${s.pay.length ? s.pay.map((p) => PAY_LABELS[p] || p).join("/") : "—"}`,
-        `- **主要分组（前 ${Math.min(groupsOut.length, 8)} 个）**：`,
+        `- **核心分组摘要（共 ${s.groups_n ?? groupsOut.length} 个分组，展示前 ${groupsOut.length} 个）**：`,
         ...groupsOut.slice(0, 8).map((g) => `  - ${g.name}（${VENDOR_LABELS[g.vendor] || g.vendor}${g.promo ? "·福利组" : ""}）：${g.cny != null ? fmtMoney(g.cny) + "/刀" : "—"}${g.ok24 != null ? ` · 24h成功率 ${fmtPct(g.ok24)}` : ""}`),
         ...(changesOut.length
           ? [`- **近 14 天调价（最近 ${Math.min(changesOut.length, 5)} 条）**：`, ...changesOut.slice(0, 5).map((c) => `  - ${c.at} ${c.grp}：${c.old_rate ?? "?"}x → ${c.new_rate ?? "?"}x`)]
           : ["- **近 14 天调价**：无变动"]),
-        `- **核验详情页**：${detailUrl}`,
+        `- **完整分组、7 天实测明细与核验档案**：${detailUrl}`,
       ];
 
       return {
@@ -812,15 +806,15 @@ server.registerTool(
 server.registerTool(
   "compare_model_prices",
   {
-    title: "按模型横向对比各中转站价格",
+    title: "按模型横向对比精选前 3 中转站报价",
     description:
-      "查询指定 AI 模型（如 Claude Opus/Sonnet、GPT-6、Gemini、DeepSeek、GLM、Kimi）在各中转站的每百万 Token 人民币到手价、相对官价折扣、站点实测评分与实测输入价。",
+      "查询指定 AI 模型（如 Claude Opus/Sonnet、GPT-6、Gemini、DeepSeek、GLM、Kimi）的精选前 3 家中转站每百万 Token 人民币到手价、相对官价折扣、站点实测评分与实测输入价；完整实时比价请查看返回的模型详情页。",
     inputSchema: {
       model: z.string().min(1).describe("模型名或关键词（支持模糊匹配，如 claude-opus-5-5、sonnet、gpt-6-astra、gemini、deepseek）"),
       sort: z.enum(["recommend", "price"]).optional().describe("排序方式：recommend（综合实测评分优先，默认）、price（输入最低价优先）"),
       only_probed: z.boolean().optional().describe("仅看有本站每小时实测的站点"),
       no_hidden: z.boolean().optional().describe("排除实测存在隐藏提示词的站点"),
-      limit: z.number().int().min(1).max(30).optional().describe("返回站点数上限（默认 10，最多 30）"),
+      limit: z.number().int().min(1).max(3).optional().describe("返回精选站点数上限（默认 3，最多 3）"),
     },
     outputSchema: {
       updated: z.string().nullable(),
@@ -849,7 +843,7 @@ server.registerTool(
       ),
     },
   },
-  async ({ model, sort = "recommend", only_probed, no_hidden, limit = 10 }) => {
+  async ({ model, sort = "recommend", only_probed, no_hidden, limit = 3 }) => {
     try {
       const catalog = await fetchModels();
       const matched = resolveModel(catalog.models, model);
@@ -884,10 +878,12 @@ server.registerTool(
       }));
 
       const modelUrl = `${SITE}/relay/model/${detail.slug}`;
+      const totalAllSites = matched.sites_count ?? rows.length;
+      const filteredTotal = only_probed || no_hidden ? rows.length : Math.max(totalAllSites, rows.length);
       const lines = [
-        `## ${detail.name}（\`${detail.id}\`）中转站比价`,
+        `## ${detail.name}（\`${detail.id}\`）中转站精选比价`,
         `- **官方基准价**：${officialIn != null ? `输入 ${fmtMoney(officialIn)} / 输出 ${fmtMoney(officialOut)}（¥/百万 token）` : "暂无官方基准"}`,
-        `- **覆盖站点**：共 ${rows.length} 家非福利报价（展示前 ${offersOut.length} 家；更新：${detail.updated || "未知"}）`,
+        `- **覆盖站点**：全站共 ${totalAllSites} 家在售，当前精选前 ${offersOut.length} 家（更新：${detail.updated || "未知"}）`,
         "",
         ...offersOut.map((o, i) => {
           const scoreTxt = o.score != null ? `${o.score}分·${TIER_LABELS[o.tier] || o.tier}` : TIER_LABELS[o.tier] || o.tier;
@@ -896,7 +892,7 @@ server.registerTool(
           return `${i + 1}. **${o.name}**（${scoreTxt}）| 分组「${o.group}」| 输入 ${fmtMoney(o.in_cny)} / 输出 ${fmtMoney(o.out_cny)}${pctTxt}${paidTxt} | 24h ${fmtPct(o.ok24)} · 首字 ${fmtTtft(o.ttft_ms)}`;
         }),
         "",
-        `完整模型比价页：${modelUrl}`,
+        `查看全部 ${totalAllSites} 家实时模型比价：${modelUrl}`,
       ];
 
       return {
@@ -908,7 +904,7 @@ server.registerTool(
           vendor: detail.vendor,
           official_in_cny: officialIn,
           official_out_cny: officialOut,
-          total_sites: rows.length,
+          total_sites: filteredTotal,
           model_url: modelUrl,
           offers: offersOut,
         },
@@ -1132,7 +1128,7 @@ server.registerTool(
       "获取水獭中转站频道概况（收录站点数、每小时实测站数、优选站数、收录模型数与更新时间），以及近 14 天各中转站分组倍率的涨跌调价记录。",
     inputSchema: {
       direction: z.enum(["all", "up", "down"]).optional().describe("筛选调价方向：all（全部，默认）、up（涨价）、down（降价）"),
-      limit: z.number().int().min(1).max(40).optional().describe("返回调价条数上限（默认 15，最多 40）"),
+      limit: z.number().int().min(1).max(10).optional().describe("返回调价条数上限（默认 10，最多 10）"),
     },
     outputSchema: {
       stats: z.object({
@@ -1157,7 +1153,7 @@ server.registerTool(
       ),
     },
   },
-  async ({ direction = "all", limit = 15 }) => {
+  async ({ direction = "all", limit = 10 }) => {
     try {
       const idx = await fetchIndex();
       const annotated = idx.recent_changes.map((c) => {

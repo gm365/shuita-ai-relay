@@ -88,9 +88,9 @@ npx skills add gm365/shuita-ai-relay
 
 | 工具名 | 核心参数 | 功能说明 | 典型提问示例 |
 | --- | --- | --- | --- |
-| `list_relays` | `sort`, `vendor`, `tier`, `cn_direct`, `cn_pay`, `has_invoice`, `has_refund`, `no_hidden`, `max_topup_cny`, `limit` | 按 100 分综合评分、到手价、7 日成功率、首字延迟或交易门槛筛选中转站榜单 | 「推荐 5 家支持支付宝、起充不超过 ¥5、没有隐藏提示词的 Claude 中转站」 |
-| `get_relay_detail` | `site`（slug / 站名 / 域名模糊匹配） | 查询单站完整档案：五维得分拆解、实扣倍率偏差、隐藏提示词占比、水獭 `tools` 纯度实测、分组报价与近 14 天调价 | 「查一下这家站最近 7 天稳不稳，有没有暗扣或隐藏提示词？」 |
-| `compare_model_prices` | `model`, `sort`, `only_probed`, `no_hidden`, `limit` | 按模型横比各站每百万 Token 人民币到手价、相对官方价折扣、实测输入价与站点评分 | 「Claude Opus / GPT-6 / Gemini 哪家中转站最划算且稳？」 |
+| `list_relays` | `sort`, `vendor`, `tier`, `cn_direct`, `cn_pay`, `has_invoice`, `has_refund`, `no_hidden`, `max_topup_cny`, `limit` | 按 100 分综合评分、到手价、7 日成功率、首字延迟或交易门槛筛选精选前 10 家中转站榜单 | 「推荐 5 家支持支付宝、起充不超过 ¥5、没有隐藏提示词的 Claude 中转站」 |
+| `get_relay_detail` | `site`（slug / 站名 / 域名模糊匹配） | 查询榜单前排单站的实测档案摘要：综合评分、实扣倍率偏差、隐藏提示词占比、水獭 `tools` 纯度实测、核心分组报价与近期调价 | 「查一下这家站最近 7 天稳不稳，有没有暗扣或隐藏提示词？」 |
+| `compare_model_prices` | `model`, `sort`, `only_probed`, `no_hidden`, `limit` | 按模型横比精选前 3 家中转站的每百万 Token 人民币到手价、相对官方价折扣、实测输入价与站点评分 | 「Claude Opus / GPT-6 / Gemini 哪家中转站最划算且稳？」 |
 | `list_models` | `vendor` | 列出收录的 29 个主流模型、官方 API 基准价、当前中转最低价与覆盖站数 | 「收录了哪些 DeepSeek、GLM 和 Gemini 模型？」 |
 | `estimate_monthly_cost` | `model`, `preset`, `input_mtok`, `cache_hit_rate`, `output_mtok`, `limit` | 按月度用量与缓存命中率估算官方 API、中转站与卡网官方订阅月花费（预设：`light_chat` / `daily_coding` / `heavy_agent`） | 「每天重度写代码用 Claude Opus，买中转还是买 Max 订阅省钱？」 |
 | `get_recent_rate_changes` | `direction`, `limit` | 获取中转站频道概况与近 14 天各站分组倍率涨跌调价动态 | 「最近两周哪些中转站涨价或降价了？」 |
@@ -99,7 +99,7 @@ npx skills add gm365/shuita-ai-relay
 
 ### 数据口径与安全边界
 
-- **同源按需切片**：数据每小时自动采集与探测更新，客户端按需拉取 `https://shuita.xyz/api/mcp/relay/` 下的结构化切片，本地缓存 5 分钟。
+- **同源精选摘要（1.1.0+）**：客户端按需拉取水獭公开行情摘要（榜单前 10 家站、单模型前 3 家报价与近 14 天近期调价），本地缓存 5 分钟；完整实时榜单与 7 天实测明细可直达 [shuita.xyz/relay](https://shuita.xyz/relay)。
 - **客观中立**：所有评分与排序均按固定公开算法自动计算，赞助位与返佣均不参与评分，规则详见 [shuita.xyz/disclosure](https://shuita.xyz/disclosure) 与 [shuita.xyz/relay](https://shuita.xyz/relay)。
 - **需要用自己的 Key 现测某家中转站？** 请勿把 API Key 发进 AI 对话，请使用本机直连的 [VS Code / Cursor 插件 RelayBench](https://github.com/gm365/relay-bench-vscode) 或网页版 [shuita.xyz/bench](https://shuita.xyz/bench)。
 

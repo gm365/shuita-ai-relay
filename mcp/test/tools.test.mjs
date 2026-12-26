@@ -298,7 +298,7 @@ test("ai-relay-mcp 通过查询切片跑通全部六个工具并保持 5 分钟�
     assert.equal(paths.filter((p) => p === "/api/mcp/relay/index.json").length, 1, "index.json 应走 5 分钟缓存");
     assert.equal(paths.filter((p) => p === "/api/mcp/relay/models.json").length, 1, "models.json 应走 5 分钟缓存");
     assert.equal(paths.filter((p) => p === "/api/mcp/relay/model/claude-opus-5-5.json").length, 1, "单模型切片应走 5 分钟缓存");
-    assert.ok(requests.every((r) => r.ua === "shuita-mcp/relay-1.0.0 (+https://shuita.xyz)"));
+    assert.ok(requests.every((r) => r.ua === "shuita-mcp/relay-1.1.0 (+https://shuita.xyz)"));
   } finally {
     lines.close();
     child.kill();

@@ -93,10 +93,10 @@
             "exclusiveMinimum": 0
           },
           "limit": {
-            "description": "返回数量上限（默认 10，最多 30）",
+            "description": "返回数量上限（默认 10，最多 10，完整榜单请看 shuita.xyz/relay）",
             "type": "integer",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 10
           }
         }
       },
@@ -545,10 +545,10 @@
             "type": "boolean"
           },
           "limit": {
-            "description": "返回站点数上限（默认 10，最多 30）",
+            "description": "返回精选站点数上限（默认 3，最多 3）",
             "type": "integer",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 3
           }
         },
         "required": [
@@ -990,10 +990,10 @@
             ]
           },
           "limit": {
-            "description": "返回调价条数上限（默认 15，最多 40）",
+            "description": "返回调价条数上限（默认 10，最多 10）",
             "type": "integer",
             "minimum": 1,
-            "maximum": 40
+            "maximum": 10
           }
         }
       },
@@ -1102,5 +1102,5 @@
       }
     }
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
